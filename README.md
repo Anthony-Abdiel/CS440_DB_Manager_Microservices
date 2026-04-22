@@ -1,1 +1,0 @@
-Just a Micro Service version of the original CS440 DB Management web app project.

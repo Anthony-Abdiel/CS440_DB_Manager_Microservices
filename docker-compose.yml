@@ -1,0 +1,47 @@
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      AUTH_URL: http://login-service:3003
+      EMPLOYEE_URL: http://employee-service:3002
+      AUDIT_URL: http://audit-service:3001
+    depends_on:
+      - login-service
+      - employee-service
+      - audit-service
+
+  audit-service:
+    build: ./services/audit_service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+    volumes:
+      - ./services/audit_service/data:/app/data
+
+  employee-service:
+    build: ./services/employee_service
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      AUDIT_URL: http://audit-service:3001/logs
+    volumes:
+      - ./services/employee_service/data:/app/data
+    depends_on:
+      - audit-service
+
+  login-service:
+    build: ./services/login_service
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      AUDIT_URL: http://audit-service:3001/logs
+    volumes:
+      - ./services/login_service/data:/app/data
+    depends_on:
+      - audit-service
